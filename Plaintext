@@ -1,0 +1,11 @@
+website/
+│
+├── app.py                (Python Backend File)
+├── database.json         (Database File)
+│
+├── templates/            (Folder ka naam - iske andar HTML file hogi)
+│   └── index.html        (Frontend HTML File)
+│
+└── static/               (Folder ka naam - iske andar CSS aur Uploads honge)
+    ├── style.css         (Frontend CSS File)
+    └── uploads/          (Ek khali folder - isme users ki uploaded photos aayengi)

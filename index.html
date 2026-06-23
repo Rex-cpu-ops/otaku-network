@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OtakuGram - Cyberpunk Network</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header>
+        <h1>🌌 Otaku Network 🚀</h1>
+        <p>Login, Post, and Chat Live with Otakus</p>
+    </header>
+
+    <div class="container">
+        
+        <!-- CASE 1: IF NOT LOGGED IN -> SHOW LOGIN & SIGNUP PORTAL -->
+        {% if not current_user %}
+        <div class="auth-wrapper">
+            <!-- LOGIN CARD -->
+            <div class="card auth-card">
+                <h3>🔑 Access Terminal (Login)</h3>
+                <form action="/login" method="POST">
+                    <input type="text" name="username" placeholder="Otaku Username..." required>
+                    <input type="password" name="password" placeholder="Password..." required>
+                    <button type="submit" class="btn login-btn">Login to Network 🚀</button>
+                </form>
+            </div>
+            
+            <div class="divider">OR</div>
+
+            <!-- SIGN UP CARD -->
+            <div class="card auth-card signup-border">
+                <h3>✨ Create Identity (Sign Up)</h3>
+                <form action="/signup" method="POST">
+                    <input type="text" name="username" placeholder="Choose Username..." required>
+                    <input type="password" name="password" placeholder="Create Password..." required>
+                    <button type="submit" class="btn signup-btn">Generate Account 🧬</button>
+                </form>
+            </div>
+        </div>
+        {% else %}
+
+        <!-- CASE 2: LOGGED IN -> SHOW FULL INTERACTIVE APP -->
+        
+        <!-- PROFILE DASHBOARD -->
+        <div class="card dashboard-card">
+            <div class="profile-header">
+                <h2>Welcome, <span class="neon-text">@{{ current_user }}</span> <span class="uid-tag">#{{ user_id }}</span></h2>
+            </div>
+            <a href="/logout" class="logout-btn">Disconnect Session 🛑</a>
+        </div>
+
+        <!-- 🌐 GLOBAL LIVE CHAT -->
+        <div class="card chat-card">
+            <h3>🌐 Global Live Chat</h3>
+            <div class="chat-box" id="chat-box-id">
+                {% for msg in chats %}
+                <div class="chat-message">
+                    <span class="chat-user">@{{ msg.username }}:</span>
+                    <span class="chat-text">{{ msg.message }}</span>
+                    <small class="chat-time">{{ msg.time }}</small>
+                </div>
+                {% endfor %}
+            </div>
+            <form action="/chat" method="POST" class="chat-form">
+                <input type="text" name="chat_message" placeholder="Type a message to the community..." required style="width: 76%; margin-bottom: 0;">
+                <button type="submit" class="btn login-btn" style="width: 20%; padding: 12px; margin-top:0;">Send</button>
+            </form>
+        </div>
+
+        <!-- ✍️ POST CREATOR -->
+        <div class="card post-create-card">
+            <h3>✍️ Share anything (Photos/Stickers/Text)</h3>
+            <form action="/post" method="POST" enctype="multipart/form-data">
+                <textarea name="caption" placeholder="What anime or gaming topic are you hyped about today?"></textarea>
+                <label class="upload-label">Upload Photo/Sticker (Optional):</label>
+                <input type="file" name="file" accept="image/*">
+                <button type="submit" class="btn signup-btn">Publish Post 🌌</button>
+            </form>
+        </div>
+
+        <!-- 📰 COMMUNITY FEED -->
+        <h3 class="section-title">📰 Global Otaku Feed</h3>
+        {% for post in posts %}
+        <div class="post-box">
+            <div class="post-header">
+                <span class="username">@{{ post.username }} <span style="color: #ff0055; font-size: 12px;">#{{ post.user_id }}</span></span>
+                <small class="time">{{ post.time }}</small>
+            </div>
+            
+            {% if post.caption %}
+            <p class="caption">{{ post.caption }}</p>
+            {% endif %}
+            
+            {% if post.image_url %}
+            <img src="{{ post.image_url }}" class="post-img" alt="Post Asset">
+            {% endif %}
+            
+            <div class="post-footer">
+                <form action="/like/{{ post.id }}" method="POST" style="display:inline;">
+                    <button type="submit" class="like-btn">❤️ Like ({{ post.likes }})</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+
+        {% endif %}
+
+    </div>
+
+    <script>
+        // Keep chat scrolled down for better live feel
+        var chatBox = document.getElementById("chat-box-id");
+        if(chatBox) { chatBox.scrollTop = chatBox.scrollHeight; }
+    </script>
+</body>
+</html>
